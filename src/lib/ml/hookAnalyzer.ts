@@ -1,5 +1,5 @@
 /**
- * HookShield AI - Stage 02 ("The Hook") Scam Tactic & Entity Analyzer
+ * HookShield AI - Scam Pressure Tactic & Entity Analyzer
  *
  * Detects the psychological and operational hooks used to trap victims before money moves:
  *   1. Official-sounding impersonation (Police, CBI, Narcotics, RBI, Bank, Courier, Relative)

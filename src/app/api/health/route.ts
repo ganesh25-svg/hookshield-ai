@@ -5,7 +5,7 @@ export async function GET() {
   return NextResponse.json({
     status: "ok",
     service: "HookShield AI",
-    stage: "02 - The Hook (Deepfake Video, Voice & Panic Scam Shield)",
+    stage: "Deepfake Video, Cloned Voice & Scam Protection",
     cnnModel: cnnWeights.architecture,
     cnnValidationMetrics: cnnWeights.metrics,
     timestamp: new Date().toISOString(),

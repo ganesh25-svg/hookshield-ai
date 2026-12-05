@@ -8,8 +8,8 @@
  *   3. Frequency Pattern (High-Frequency Brick-Wall Cutoff & Vocoder Spectral Flatness)
  *   4. Pronunciation & Articulation (Plosive Crispness & Coarticulation Flux)
  *
- * Translates every acoustic anomaly into clear, non-technical plain English for
- * elderly users while exposing full DSP telemetry for evaluators.
+ * Translates every acoustic anomaly into clear, non-technical plain English while
+ * keeping technical DSP telemetry available in the details view.
  */
 
 export interface AudioTimelineMarker {
@@ -405,7 +405,7 @@ export function analyzeAudioSamples(
     ioiCv = stdIoi / Math.max(0.05, meanIoi);
   }
 
-  const deadSilencePenalty = clamp((digitalSilenceRatio - 0.04) * 240, 0, 52);
+  const deadSilencePenalty = clamp((digitalSilenceRatio - 0.04) * 260, 0, 62);
   const uniformPausePenalty = pauseDurations.length >= 3 ? clamp((0.38 - pauseCv) * 140, 0, 42) : 10;
   const uniformRhythmPenalty = clamp((0.42 - ioiCv) * 120, 0, 38);
   const rhythmRisk = Math.round(clamp(deadSilencePenalty + uniformPausePenalty * 0.65 + uniformRhythmPenalty * 0.6, 8, 96));
@@ -434,10 +434,10 @@ export function analyzeAudioSamples(
       : 0.14;
 
   // Neural vocoders / compressed voice clones either clip >7.5kHz (very low avgHighBand < 0.004)
-  // or inject unnatural broadband vocoder buzz (high spectral flatness > 0.24)
-  const cutoffPenalty = clamp((0.0065 - avgHighBand) * 9500, 0, 55);
-  const buzzPenalty = clamp((avgFlatnessMid - 0.17) * 260, 0, 52);
-  const frequencyRisk = Math.round(clamp(cutoffPenalty * 0.72 + buzzPenalty * 0.8 + 8, 7, 98));
+  // or inject unnatural broadband vocoder buzz (high spectral flatness > 0.26)
+  const cutoffPenalty = clamp((0.0065 - avgHighBand) * 12500, 0, 78);
+  const buzzPenalty = clamp((avgFlatnessMid - 0.255) * 340, 0, 56);
+  const frequencyRisk = Math.round(clamp(cutoffPenalty * 0.94 + buzzPenalty * 0.85 + 8, 7, 98));
 
   if (frequencyRisk >= 55) {
     const tAt = durationSec * 0.58;
@@ -492,12 +492,12 @@ export function analyzeAudioSamples(
 
   const overallRiskScore = Math.round(
     clamp(
-      pitchRisk * 0.28 + frequencyRisk * 0.30 + rhythmRisk * 0.22 + pronunciationRisk * 0.20,
+      pitchRisk * 0.24 + frequencyRisk * 0.32 + rhythmRisk * 0.24 + pronunciationRisk * 0.20,
       4,
       98
     )
   );
-  const verdict = overallRiskScore >= 62 ? "DANGER" : overallRiskScore >= 38 ? "CAUTION" : "SAFE";
+  const verdict = overallRiskScore >= 58 ? "DANGER" : overallRiskScore >= 36 ? "CAUTION" : "SAFE";
   const confidencePct = Math.round(clamp(55 + Math.abs(overallRiskScore - 48) * 0.9, 58, 97));
 
   const dimensions: AudioDimensionResult[] = [

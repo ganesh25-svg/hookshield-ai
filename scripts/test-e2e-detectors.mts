@@ -97,11 +97,13 @@ function extractFramesFromMp4(mp4Path: string) {
     throw new Error(`ffmpeg decode mp4 failed: ${res.stderr?.toString()}`);
   }
   const files = fs.readdirSync(tmpDir).filter((f) => f.endsWith(".png")).sort();
-  const pick = [0, 6, 12, 18, 24, 30, 36, 42, 48, 54].filter((i) => i < files.length);
+  const pick = Array.from({ length: 10 }, (_, k) =>
+    Math.min(files.length - 1, Math.floor(((k + 0.5) / 10) * files.length))
+  );
   const frames = pick.map((idx) => {
     const decoded = decodePngToRgba(fs.readFileSync(path.join(tmpDir, files[idx])));
     return {
-      timestampSec: idx / 15,
+      timestampSec: idx / 24,
       width: decoded.width,
       height: decoded.height,
       rgba: decoded.rgba,

@@ -5,7 +5,6 @@
   "description": "HookShield AI - Real-time Deepfake Video/Voice & Scam Hook Detector with 2-Level Automated Cybercrime Complaint Assistant",
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/generate-demo-wavs.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",

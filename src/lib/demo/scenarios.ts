@@ -13,13 +13,13 @@ export interface DemoScenario {
   channel: "WhatsApp Video Call" | "Phone / Voice Call" | "WhatsApp Message / SMS";
   amountDemanded: string;
   transcriptOrMessage: string;
-  notesForEvaluator: string;
+  summaryNotes: string;
 }
 
 export const DEMO_SCENARIOS: DemoScenario[] = [
   {
     id: "police-digital-arrest",
-    badge: "DEMO 1 • DEEPFAKE VIDEO + VOICE",
+    badge: "DEMO 1 • VIDEO + VOICE",
     title: "Fake Police 'Digital Arrest' Video Call",
     elderSubtitle: "Man in police uniform threatens arrest unless you pay right now",
     categoryLabel: "Digital Arrest / Impersonation",
@@ -33,8 +33,8 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
     amountDemanded: "Rs. 50,000",
     transcriptOrMessage:
       "Attention! This is Inspector R. Kumar from Mumbai Cyber Crime Branch, Case ID CBI-4092. Your Aadhaar card is linked to a money laundering parcel. You are now under Digital Arrest. Stay on this video call, do not tell your family, and transfer Rs. 50,000 security verification deposit within 30 minutes to rbi.verify@okaxis or a non-bailable arrest warrant will be issued immediately.",
-    notesForEvaluator:
-      "Real 12-frame-animated MP4 with injected FaceForensics++/DFDC deepfake trace marks (jawline blending halo, lip-sync temporal flicker, GAN inner-face smoothing) + synthetic voice-clone WAV (flat F0 jitter, pitch stitch snap, 7.2kHz vocoder cutoff, zero breath floor).",
+    summaryNotes:
+      "Lip-synced spoken video call (en-IN) with injected deepfake blending halo, mouth-zone temporal flicker, GAN texture markers, and synthetic voice-clone artifacts.",
   },
   {
     id: "relative-voice-clone",
@@ -52,8 +52,8 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
     amountDemanded: "Rs. 25,000",
     transcriptOrMessage:
       "Mom please hurry! I had a small bike accident near the highway and my phone screen cracked so I am calling from a stranger's number. Please do not tell Dad or he will panic. Transfer Rs. 25,000 immediately to my friend's UPI rahul.help99@ybl within 15 minutes for hospital release!",
-    notesForEvaluator:
-      "Demonstrates voice-cloning cadence anomalies (uniform pauses, missing breaths, smeared consonant plosives, high-band cutoff) combined with mouth-zone flicker and emotional secrecy hooks.",
+    summaryNotes:
+      "Demonstrates urgent cloned-voice cadence anomalies and lip-movement temporal artifacts combined with secrecy hooks.",
   },
   {
     id: "bank-whatsapp-threat",
@@ -68,8 +68,8 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
     amountDemanded: "Account Freeze / KYC Phishing",
     transcriptOrMessage:
       "URGENT SBI SECURITY ALERT: Your bank account & debit card will be permanently BLOCKED within 2 hours due to incomplete PAN KYC. Click https://sbi-kyc-verify-now.top/login immediately and share the 6-digit OTP to avoid Rs. 15,000 penalty. Do not share this confidential notice. Helpline: +91 70118 90344.",
-    notesForEvaluator:
-      "Matches the exact One-Click Complaint Assistant workflow: automatically extracts sender phone, phishing URL, urgency deadline, and threat language, then prepares Level 1 & Level 2 cybercrime filings.",
+    summaryNotes:
+      "Extracts sender phone number, phishing URL, urgency deadline, and threat language to prepare automated cybercrime filings.",
   },
   {
     id: "authentic-family-call",
@@ -87,7 +87,7 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
     amountDemanded: "None",
     transcriptOrMessage:
       "Hi Mom! Just calling to check if you had lunch and took your afternoon medicine. Take your time, I will drop by this evening around 6 PM with groceries. Love you!",
-    notesForEvaluator:
-      "Authentic control sample with natural skin grain, coherent lighting, organic head motion, natural vocal micro-jitter, audible breath pauses, and broadband >12kHz speech spectrum.",
+    summaryNotes:
+      "Authentic spoken control video with natural face grain, coherent lighting, natural mouth movement, organic breath floor, and broadband speech spectrum.",
   },
 ];

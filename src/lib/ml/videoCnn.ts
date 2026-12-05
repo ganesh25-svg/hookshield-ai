@@ -493,16 +493,23 @@ export function analyzeVideoFramesWithCnn(
     const symmetryAnomalyScore = Math.round(clamp((eyeAsym - 0.58) * 95, 6, 90));
 
     // Primary FF++/DFDC trace clues (boundary seam, temporal mouth flicker, GAN checkerboard)
+    // If spatial face-swap clues (jawline seam & GAN skin texture) are both clean, natural speech
+    // mouth movement alone should not falsely accuse a real talking caller unless extreme >88.
+    const gatedFlicker =
+      boundaryHaloScore < 18 && textureMismatchScore < 20
+        ? Math.min(temporalFlickerScore, 24)
+        : temporalFlickerScore;
+
     const primaryClues = [
       boundaryHaloScore,
-      temporalFlickerScore,
+      gatedFlicker,
       textureMismatchScore,
     ].sort((a, b) => b - a);
 
     const clueComposite = primaryClues[0] * 0.65 + primaryClues[1] * 0.35;
     // Fuse CNN with spatial-temporal trace marks (if spatial clues are clean, prevent single-frame motion false alarm)
     const cnnContribution =
-      clueComposite < 25 ? cnnFakeProb * 14 : cnnFakeProb * 30;
+      clueComposite < 22 ? cnnFakeProb * 10 : cnnFakeProb * 30;
     const frameRiskScore = Math.round(
       clamp(cnnContribution + clueComposite * 0.90, 6, 98)
     );

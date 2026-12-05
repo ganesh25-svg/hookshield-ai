@@ -6,7 +6,10 @@ import {
   AudioWaveform,
   Camera,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   FileUp,
+  Info,
   Loader2,
   MessageSquareWarning,
   Mic,
@@ -75,10 +78,10 @@ export function HookShieldApp() {
   const [audioResult, setAudioResult] = useState<AudioForensicsResult | null>(null);
   const [hookResult, setHookResult] = useState<HookAnalysisResult | null>(null);
   const [showComplaintAnyway, setShowComplaintAnyway] = useState(false);
+  const [showMoreInfo, setShowMoreInfo] = useState(false);
+  const [moreInfoTab, setMoreInfoTab] = useState<"video" | "audio" | "message">("video");
 
   const objectUrlsRef = useRef<string[]>([]);
-  const demoVideoRef = useRef<HTMLVideoElement | null>(null);
-  const demoAudioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     return () => {
@@ -124,6 +127,7 @@ export function HookShieldApp() {
       setAudioResult(null);
       setHookResult(null);
       setShowComplaintAnyway(false);
+      setShowMoreInfo(false);
 
       try {
         // 1. Analyze Hook text/transcript immediately
@@ -131,21 +135,25 @@ export function HookShieldApp() {
         setHookResult(hook);
 
         // 2. Analyze Video frames with trained 5-ch CNN if video or screenshot provided
+        let hasVideo = false;
         if (opts.videoUrl) {
-          setAnalysisStepLabel("Extracting video frames & scanning face trace marks with CNN...");
+          hasVideo = true;
+          setAnalysisStepLabel("Scanning video frames for face manipulation clues...");
           const { frames, durationSec } = await extractFramesFromVideoUrl(opts.videoUrl, 10, (pct) => {
-            setAnalysisStepLabel(`Scanning video frames with CNN (${pct}%)...`);
+            setAnalysisStepLabel(`Scanning video frames (${pct}%)...`);
           });
           const cnnRes = analyzeVideoFramesWithCnn(frames, durationSec, renderAnnotatedTraceFrame);
           setVideoResult(cnnRes);
         } else if (opts.imageUrl) {
-          setAnalysisStepLabel("Inspecting face photo / screenshot for AI editing clues...");
+          hasVideo = true;
+          setAnalysisStepLabel("Inspecting photo / screenshot for AI editing clues...");
           const { frames, durationSec } = await extractFramesFromImageUrl(opts.imageUrl);
           const cnnRes = analyzeVideoFramesWithCnn(frames, durationSec, renderAnnotatedTraceFrame);
           setVideoResult(cnnRes);
         }
 
         // 3. Analyze Audio track (dedicated WAV or embedded video audio track)
+        let hasAudio = false;
         const targetAudioUrl = opts.audioUrl || opts.videoUrl;
         if (targetAudioUrl) {
           setAnalysisStepLabel(
@@ -154,10 +162,14 @@ export function HookShieldApp() {
           try {
             const audRes = await analyzeAudioFromUrl(targetAudioUrl);
             setAudioResult(audRes);
+            hasAudio = true;
           } catch {
             // Uploaded silent video without audio track is still valid for CNN inspection
           }
         }
+
+        // Default More Information sub-tab to first available modality
+        setMoreInfoTab(hasVideo ? "video" : hasAudio ? "audio" : "message");
       } catch (err) {
         setErrorMsg(err instanceof Error ? err.message : "Could not complete scan. Try another file.");
       } finally {
@@ -373,31 +385,30 @@ export function HookShieldApp() {
         }
       />
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:py-8">
-        {/* Hero Card */}
-        <section className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 p-6 sm:p-8 text-white shadow-lg">
+      <main className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:py-8">
+        {/* Clean Minimal Hero + Instant Interactive Demos */}
+        <section className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 p-5 sm:p-7 text-white shadow-lg">
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 rounded-full bg-amber-400/20 px-3 py-1 text-xs font-bold text-amber-300 border border-amber-400/30">
-              STOPPING THE HOOK BEFORE MONEY MOVES
+              PRIVATE ON-DEVICE SAFETY CHECK
             </div>
-            <h1 className="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-              Got a Scary Video Call, Strange Voice, or Urgent WhatsApp Threat?
+            <h1 className="mt-3 text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+              Is That Video Call, Voice, or Message Real?
             </h1>
-            <p className="mt-3 text-base sm:text-lg text-slate-200 leading-relaxed">
-              Check if a face or voice is AI-faked in seconds using simple plain English. If it is
-              a scam, our One-Click Assistant prepares your proof and helps file an official
-              cybercrime report right away.
+            <p className="mt-2 text-sm sm:text-base text-slate-200 leading-relaxed">
+              Get an instant plain-English answer before you pay or share an OTP. Runs safely in
+              your browser — your personal calls and photos never leave your device.
             </p>
           </div>
 
           {/* 1-Click Built-in Demo Scenarios */}
-          <div className="mt-6">
-            <div className="mb-2.5 flex items-center justify-between">
+          <div className="mt-5">
+            <div className="mb-2 flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
-                1-Click Live Scam Demos (Try Right Now — Real Deepfake Video &amp; Audio Data)
+                Try a Live Example (Tap Any Card to Watch &amp; Check)
               </span>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
               {DEMO_SCENARIOS.map((sc) => {
                 const selected = activeScenario?.id === sc.id;
                 const isSafeDemo = sc.expectedVerdict === "SAFE";
@@ -423,16 +434,16 @@ export function HookShieldApp() {
                       >
                         {sc.badge}
                       </span>
-                      <div className="mt-2 text-sm font-bold text-white leading-snug">
+                      <div className="mt-1.5 text-sm font-bold text-white leading-snug">
                         {sc.title}
                       </div>
                       <p className="mt-1 text-xs text-slate-300 leading-snug">
                         {sc.elderSubtitle}
                       </p>
                     </div>
-                    <div className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 group-hover:underline">
+                    <div className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-bold text-amber-300 group-hover:underline">
                       <Play className="h-3.5 w-3.5 fill-current" />
-                      Run AI Check
+                      {selected ? "Checked — Tap to Re-run" : "Tap to Check"}
                     </div>
                   </button>
                 );
@@ -441,16 +452,15 @@ export function HookShieldApp() {
           </div>
         </section>
 
-        {/* Step 1: Flexible Any-Device Input Panel */}
-        <section className="rounded-2xl border-2 border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        {/* Step 1: Minimal Interactive Checker */}
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
             <div>
-              <h2 className="text-xl font-extrabold text-slate-900">
-                Step 1: Choose What You Want to Check
+              <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
+                Or Check Your Own Call, Audio, or Message
               </h2>
-              <p className="text-sm text-slate-600">
-                Works on any phone, tablet, or computer. Upload a file, use your mic/camera, or
-                paste a scary message.
+              <p className="text-xs sm:text-sm text-slate-600">
+                Choose what you have — upload a recording, use your mic/camera, or paste scary text.
               </p>
             </div>
           </div>
@@ -614,33 +624,13 @@ export function HookShieldApp() {
                     </span>
                   </div>
                   {mediaKind === "video" && (
-                    <div className="space-y-2">
-                      <video
-                        ref={demoVideoRef}
-                        src={mediaPreviewUrl}
-                        poster={activeScenario?.posterImagePath}
-                        controls
-                        playsInline
-                        onPlay={() => {
-                          if (demoAudioRef.current) {
-                            demoAudioRef.current.currentTime =
-                              demoVideoRef.current?.currentTime || 0;
-                            demoAudioRef.current.play().catch(() => {});
-                          }
-                        }}
-                        onPause={() => demoAudioRef.current?.pause()}
-                        onEnded={() => demoAudioRef.current?.pause()}
-                        className="mx-auto max-h-56 w-full rounded-lg bg-black object-contain"
-                      />
-                      {activeScenario?.audioPath && (
-                        <audio
-                          ref={demoAudioRef}
-                          src={activeScenario.audioPath}
-                          controls
-                          className="h-9 w-full"
-                        />
-                      )}
-                    </div>
+                    <video
+                      src={mediaPreviewUrl}
+                      poster={activeScenario?.posterImagePath}
+                      controls
+                      playsInline
+                      className="mx-auto max-h-60 w-full rounded-lg bg-black object-contain"
+                    />
                   )}
                   {mediaKind === "audio" && (
                     <audio src={mediaPreviewUrl} controls className="w-full" />
@@ -734,7 +724,7 @@ export function HookShieldApp() {
           )}
         </section>
 
-        {/* Step 2: Plain-English Overall Verdict Banner */}
+        {/* Main Answer Card (Essential Results Upfront + Interactive "More Information" Toggle) */}
         {hasAnyResult && !isAnalyzing && (
           <section
             className={`rounded-2xl border-2 p-5 sm:p-6 shadow-md ${
@@ -746,7 +736,7 @@ export function HookShieldApp() {
             }`}
           >
             <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="flex items-start gap-4">
+              <div className="flex min-w-0 flex-1 items-start gap-4">
                 <div
                   className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${
                     combinedVerdict === "DANGER"
@@ -764,10 +754,10 @@ export function HookShieldApp() {
                     <CheckCircle2 className="h-8 w-8" />
                   )}
                 </div>
-                <div>
+                <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-extrabold uppercase tracking-wider text-slate-600">
-                      Step 2: Instant Safety Answer
+                      Safety Verdict
                     </span>
                     <span
                       className={`rounded-full px-3 py-0.5 text-xs font-extrabold ${
@@ -778,7 +768,7 @@ export function HookShieldApp() {
                           : "bg-emerald-600 text-white"
                       }`}
                     >
-                      {combinedVerdict} • {combinedScore}% OVERALL SCAM RISK
+                      {combinedVerdict} • {combinedScore}% SCAM RISK
                     </span>
                   </div>
                   <h2 className="mt-1.5 text-2xl font-extrabold text-slate-900">
@@ -786,20 +776,20 @@ export function HookShieldApp() {
                   </h2>
                   {hookResult && hookResult.scamCategory !== "Safe / Normal Conversation" && (
                     <p className="mt-1 text-sm font-semibold text-slate-800">
-                      Detected Pattern: {hookResult.scamCategory} — {hookResult.realityCheckTip}
+                      {hookResult.scamCategory}: {hookResult.realityCheckTip}
                     </p>
                   )}
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-2.5">
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() =>
                     speakText(
                       `${primaryPlainVerdictMessage} ${forensicHighlights.join(". ")} ${
                         combinedVerdict !== "SAFE"
-                          ? "Scroll down to use the One Click Complaint Assistant to save your proof and report this number."
+                          ? "Use the One Click Complaint Assistant below to save your proof and file a report."
                           : ""
                       }`
                     )
@@ -814,103 +804,240 @@ export function HookShieldApp() {
                     href="#complaint-assistant"
                     className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-extrabold text-white shadow-sm hover:bg-red-700"
                   >
-                    Report This Scam (Step 3)
+                    File Report Now
                   </a>
                 )}
               </div>
             </div>
+
+            {/* Clean At-a-Glance Summary Chips + More Information Trigger */}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-black/10 pt-4">
+              <div className="flex flex-wrap gap-2">
+                {videoResult && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMoreInfoTab("video");
+                      setShowMoreInfo(true);
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition hover:shadow-sm ${
+                      videoResult.verdict === "DANGER"
+                        ? "border-red-300 bg-white text-red-800"
+                        : videoResult.verdict === "CAUTION"
+                        ? "border-amber-300 bg-white text-amber-900"
+                        : "border-emerald-300 bg-white text-emerald-800"
+                    }`}
+                  >
+                    <Video className="h-3.5 w-3.5" />
+                    Face Check: {videoResult.verdict} ({videoResult.overallRiskScore}%)
+                  </button>
+                )}
+
+                {audioResult && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMoreInfoTab("audio");
+                      setShowMoreInfo(true);
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition hover:shadow-sm ${
+                      audioResult.verdict === "DANGER"
+                        ? "border-red-300 bg-white text-red-800"
+                        : audioResult.verdict === "CAUTION"
+                        ? "border-amber-300 bg-white text-amber-900"
+                        : "border-emerald-300 bg-white text-emerald-800"
+                    }`}
+                  >
+                    <AudioWaveform className="h-3.5 w-3.5" />
+                    Voice Check: {audioResult.verdict} ({audioResult.overallRiskScore}%)
+                  </button>
+                )}
+
+                {hookResult && messageText.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMoreInfoTab("message");
+                      setShowMoreInfo(true);
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition hover:shadow-sm ${
+                      hookResult.verdict === "DANGER"
+                        ? "border-red-300 bg-white text-red-800"
+                        : hookResult.verdict === "CAUTION"
+                        ? "border-amber-300 bg-white text-amber-900"
+                        : "border-emerald-300 bg-white text-emerald-800"
+                    }`}
+                  >
+                    <MessageSquareWarning className="h-3.5 w-3.5" />
+                    Message Clues: {hookResult.signals.length} Found ({hookResult.riskScore}%)
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                aria-expanded={showMoreInfo}
+                onClick={() => setShowMoreInfo((s) => !s)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-900 shadow-sm hover:bg-slate-100"
+              >
+                <Info className="h-4 w-4 text-blue-700" />
+                {showMoreInfo ? "Hide More Information" : "More Information (Face, Voice & Clues)"}
+                {showMoreInfo ? (
+                  <ChevronUp className="h-4 w-4" />
+                ) : (
+                  <ChevronDown className="h-4 w-4" />
+                )}
+              </button>
+            </div>
           </section>
         )}
 
-        {/* Frame-by-Frame CNN Video Inspector */}
-        {videoResult && <VideoFrameInspector result={videoResult} />}
-
-        {/* Pitch / Rhythm / Frequency / Pronunciation Audio Inspector */}
-        {audioResult && <AudioForensicsPanel result={audioResult} />}
-
-        {/* Scam "The Hook" Language & Entity Breakdown */}
-        {hookResult && messageText.trim() && (
-          <section className="rounded-2xl border-2 border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
-              <div>
-                <h3 className="text-lg font-bold text-slate-900">
-                  Message &amp; Pressure Trick Check (&ldquo;The Hook&rdquo; Detector)
-                </h3>
-                <p className="text-sm text-slate-600">{hookResult.elderPlainWarning}</p>
+        {/* Interactive "More Information" Panel (Hidden by default to keep top UI clean & minimal) */}
+        {hasAnyResult && !isAnalyzing && showMoreInfo && (
+          <section className="rounded-2xl border border-slate-200 bg-slate-100/80 p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-2">
+                {videoResult && (
+                  <button
+                    type="button"
+                    onClick={() => setMoreInfoTab("video")}
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition ${
+                      moreInfoTab === "video"
+                        ? "bg-slate-900 text-white shadow-sm"
+                        : "bg-white text-slate-700 border border-slate-300 hover:bg-slate-50"
+                    }`}
+                  >
+                    <Video className="h-4 w-4" />
+                    Video Face Check ({videoResult.overallRiskScore}%)
+                  </button>
+                )}
+                {audioResult && (
+                  <button
+                    type="button"
+                    onClick={() => setMoreInfoTab("audio")}
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition ${
+                      moreInfoTab === "audio"
+                        ? "bg-slate-900 text-white shadow-sm"
+                        : "bg-white text-slate-700 border border-slate-300 hover:bg-slate-50"
+                    }`}
+                  >
+                    <AudioWaveform className="h-4 w-4" />
+                    Voice Pattern Check ({audioResult.overallRiskScore}%)
+                  </button>
+                )}
+                {hookResult && messageText.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => setMoreInfoTab("message")}
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition ${
+                      moreInfoTab === "message"
+                        ? "bg-slate-900 text-white shadow-sm"
+                        : "bg-white text-slate-700 border border-slate-300 hover:bg-slate-50"
+                    }`}
+                  >
+                    <MessageSquareWarning className="h-4 w-4" />
+                    Message Trick Check ({hookResult.riskScore}%)
+                  </button>
+                )}
               </div>
-              <span
-                className={`rounded-full px-3.5 py-1 text-sm font-bold ${
-                  hookResult.verdict === "DANGER"
-                    ? "bg-red-100 text-red-800 border border-red-300"
-                    : hookResult.verdict === "CAUTION"
-                    ? "bg-amber-100 text-amber-800 border border-amber-300"
-                    : "bg-emerald-100 text-emerald-800 border border-emerald-300"
-                }`}
+              <button
+                type="button"
+                onClick={() => setShowMoreInfo(false)}
+                className="text-xs font-bold text-slate-600 hover:text-slate-900 hover:underline"
               >
-                {hookResult.verdict} • {hookResult.riskScore}% Hook Pressure
-              </span>
+                Close Details
+              </button>
             </div>
 
-            {hookResult.signals.length > 0 ? (
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                {hookResult.signals.map((sig) => (
-                  <div
-                    key={sig.id}
-                    className="rounded-xl border border-red-200 bg-red-50/60 p-3.5"
+            {moreInfoTab === "video" && videoResult && <VideoFrameInspector result={videoResult} />}
+
+            {moreInfoTab === "audio" && audioResult && <AudioForensicsPanel result={audioResult} />}
+
+            {moreInfoTab === "message" && hookResult && messageText.trim() && (
+              <section className="rounded-2xl border-2 border-slate-200 bg-white p-5 shadow-sm">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                  <div>
+                    <h3 className="text-lg font-bold text-slate-900">
+                      Message &amp; Scam Trick Check
+                    </h3>
+                    <p className="text-sm text-slate-600">{hookResult.elderPlainWarning}</p>
+                  </div>
+                  <span
+                    className={`rounded-full px-3.5 py-1 text-sm font-bold ${
+                      hookResult.verdict === "DANGER"
+                        ? "bg-red-100 text-red-800 border border-red-300"
+                        : hookResult.verdict === "CAUTION"
+                        ? "bg-amber-100 text-amber-800 border border-amber-300"
+                        : "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                    }`}
                   >
-                    <div className="text-sm font-extrabold text-red-950">{sig.title}</div>
-                    <p className="mt-1 text-xs text-slate-800">{sig.elderAdvice}</p>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {sig.matchedPhrases.map((p) => (
-                        <span
-                          key={p}
-                          className="rounded bg-white px-2 py-0.5 text-[11px] font-bold text-red-800 border border-red-200"
-                        >
-                          &ldquo;{p}&rdquo;
+                    {hookResult.verdict} • {hookResult.riskScore}% Risk
+                  </span>
+                </div>
+
+                {hookResult.signals.length > 0 ? (
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    {hookResult.signals.map((sig) => (
+                      <div
+                        key={sig.id}
+                        className="rounded-xl border border-red-200 bg-red-50/60 p-3.5"
+                      >
+                        <div className="text-sm font-extrabold text-red-950">{sig.title}</div>
+                        <p className="mt-1 text-xs text-slate-800">{sig.elderAdvice}</p>
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {sig.matchedPhrases.map((p) => (
+                            <span
+                              key={p}
+                              className="rounded bg-white px-2 py-0.5 text-[11px] font-bold text-red-800 border border-red-200"
+                            >
+                              &ldquo;{p}&rdquo;
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-semibold text-emerald-900">
+                    No urgent threats, fake authority impersonation, or secret transfer demands were
+                    spotted in this text.
+                  </div>
+                )}
+
+                {(hookResult.extractedPhones.length > 0 ||
+                  hookResult.extractedUrls.length > 0 ||
+                  hookResult.extractedUpiIds.length > 0 ||
+                  hookResult.extractedAmounts.length > 0) && (
+                  <div className="mt-4 rounded-xl bg-slate-100 p-3.5 text-xs space-y-1">
+                    <div className="font-bold uppercase tracking-wider text-slate-600">
+                      Automatically Pulled Out for Your Complaint Report
+                    </div>
+                    <div className="flex flex-wrap gap-x-6 gap-y-1 text-slate-800">
+                      {hookResult.extractedPhones.length > 0 && (
+                        <span>
+                          <strong>Phone(s):</strong> {hookResult.extractedPhones.join(", ")}
                         </span>
-                      ))}
+                      )}
+                      {hookResult.extractedUrls.length > 0 && (
+                        <span>
+                          <strong>Suspicious URL(s):</strong> {hookResult.extractedUrls.join(", ")}
+                        </span>
+                      )}
+                      {hookResult.extractedUpiIds.length > 0 && (
+                        <span>
+                          <strong>UPI ID(s):</strong> {hookResult.extractedUpiIds.join(", ")}
+                        </span>
+                      )}
+                      {hookResult.extractedAmounts.length > 0 && (
+                        <span>
+                          <strong>Amount Mentioned:</strong>{" "}
+                          {hookResult.extractedAmounts.join(", ")}
+                        </span>
+                      )}
                     </div>
                   </div>
-                ))}
-              </div>
-            ) : (
-              <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-semibold text-emerald-900">
-                No urgent threats, fake authority impersonation, or secret transfer demands were
-                spotted in this text.
-              </div>
-            )}
-
-            {(hookResult.extractedPhones.length > 0 ||
-              hookResult.extractedUrls.length > 0 ||
-              hookResult.extractedUpiIds.length > 0 ||
-              hookResult.extractedAmounts.length > 0) && (
-              <div className="mt-4 rounded-xl bg-slate-100 p-3.5 text-xs space-y-1">
-                <div className="font-bold uppercase tracking-wider text-slate-600">
-                  Automatically Pulled Out for Your Complaint Report
-                </div>
-                <div className="flex flex-wrap gap-x-6 gap-y-1 text-slate-800">
-                  {hookResult.extractedPhones.length > 0 && (
-                    <span>
-                      <strong>Phone(s):</strong> {hookResult.extractedPhones.join(", ")}
-                    </span>
-                  )}
-                  {hookResult.extractedUrls.length > 0 && (
-                    <span>
-                      <strong>Suspicious URL(s):</strong> {hookResult.extractedUrls.join(", ")}
-                    </span>
-                  )}
-                  {hookResult.extractedUpiIds.length > 0 && (
-                    <span>
-                      <strong>UPI ID(s):</strong> {hookResult.extractedUpiIds.join(", ")}
-                    </span>
-                  )}
-                  {hookResult.extractedAmounts.length > 0 && (
-                    <span>
-                      <strong>Amount Mentioned:</strong> {hookResult.extractedAmounts.join(", ")}
-                    </span>
-                  )}
-                </div>
-              </div>
+                )}
+              </section>
             )}
           </section>
         )}
@@ -979,20 +1106,18 @@ export function HookShieldApp() {
           />
         )}
 
-        {/* Evaluator & Architecture Transparency Footer */}
+        {/* Privacy & Support Footer */}
         <footer className="rounded-2xl border border-slate-200 bg-white p-5 text-xs text-slate-600">
           <div className="font-bold text-slate-800">
-            HookShield AI — Built for PromptWars x Quad Bengaluru (Fraud Shield: Stage 02 — The Hook)
+            HookShield AI — Private On-Device Deepfake &amp; Scam Shield
           </div>
           <p className="mt-1 leading-relaxed">
-            Runs 100% locally in the browser on any smartphone or desktop so private family calls
-            never leave the user&apos;s device: (1) Trained 5-channel Spatial-Temporal Conv2D CNN
-            modeled on FaceForensics++ SRM noise residuals &amp; DFDC temporal flicker, (2) Real
-            Web Audio Radix-2 FFT + Autocorrelation DSP inspecting Pitch, Rhythm, Frequency Pattern,
-            and Pronunciation, (3) Psychological Hook &amp; Entity Extraction, and (4) 2-Level
-            Automated Cybercrime Complaint Assistant for{" "}
+            Runs locally in your browser so private video calls, audio recordings, and messages stay
+            on your device. Combines frame-by-frame CNN facial clue scanning, acoustic voice check
+            (pitch, rhythm, frequency &amp; pronunciation), scam trick detection, and guided
+            complaint preparation for{" "}
             <span className="font-semibold text-slate-800">cybercrime.gov.in</span>,{" "}
-            <span className="font-semibold text-slate-800">Sanchar Saathi Chakshu</span>, and{" "}
+            <span className="font-semibold text-slate-800">Sanchar Saathi Chakshu</span>, and the{" "}
             <span className="font-semibold text-slate-800">1930 Helpline</span>.
           </p>
         </footer>

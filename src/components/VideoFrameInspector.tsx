@@ -188,7 +188,7 @@ export function VideoFrameInspector({ result }: VideoFrameInspectorProps) {
         </div>
       </div>
 
-      {/* Expandable Technical Telemetry for Evaluators */}
+      {/* Expandable Technical Model Details */}
       <div className="mt-4 border-t border-slate-100 pt-3">
         <button
           type="button"
@@ -196,7 +196,7 @@ export function VideoFrameInspector({ result }: VideoFrameInspectorProps) {
           className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900"
         >
           <Cpu className="h-4 w-4 text-blue-700" />
-          Technical CNN &amp; FaceForensics++ / DFDC Telemetry (For Evaluators)
+          Technical CNN &amp; Frame Details
           {showTechDetails ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         </button>
 
