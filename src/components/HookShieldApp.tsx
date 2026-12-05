@@ -74,6 +74,7 @@ export function HookShieldApp() {
   const [videoResult, setVideoResult] = useState<VideoCnnResult | null>(null);
   const [audioResult, setAudioResult] = useState<AudioForensicsResult | null>(null);
   const [hookResult, setHookResult] = useState<HookAnalysisResult | null>(null);
+  const [showComplaintAnyway, setShowComplaintAnyway] = useState(false);
 
   const objectUrlsRef = useRef<string[]>([]);
   const demoVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -122,6 +123,7 @@ export function HookShieldApp() {
       setVideoResult(null);
       setAudioResult(null);
       setHookResult(null);
+      setShowComplaintAnyway(false);
 
       try {
         // 1. Analyze Hook text/transcript immediately
@@ -506,7 +508,7 @@ export function HookShieldApp() {
 
           <div className="mt-5 grid gap-5 lg:grid-cols-12">
             {/* Left Input Controls */}
-            <div className="space-y-4 lg:col-span-6">
+            <div className="min-w-0 space-y-4 lg:col-span-6">
               {activeTab === "video" && (
                 <div className="rounded-xl border-2 border-dashed border-blue-300 bg-blue-50/40 p-5 space-y-3">
                   <div className="text-base font-bold text-slate-900">
@@ -655,7 +657,7 @@ export function HookShieldApp() {
             </div>
 
             {/* Right Text / Call Transcript / WhatsApp Hook Input */}
-            <div className="space-y-3 lg:col-span-6">
+            <div className="min-w-0 space-y-3 lg:col-span-6">
               <div>
                 <label className="block text-sm font-bold text-slate-900">
                   What did they say or write? (WhatsApp message, SMS, or what caller demanded)
@@ -913,8 +915,39 @@ export function HookShieldApp() {
           </section>
         )}
 
-        {/* Step 3: 2-Level Automated Complaint Assistant (Shown whenever threat checked or on demand) */}
-        {hasAnyResult && !isAnalyzing && (
+        {/* Step 3: 2-Level Automated Complaint Assistant (Auto-shown on CAUTION/DANGER; optional on SAFE) */}
+        {hasAnyResult && !isAnalyzing && combinedVerdict === "SAFE" && !showComplaintAnyway && (
+          <section
+            id="complaint-assistant"
+            className="rounded-2xl border-2 border-emerald-200 bg-white p-5 sm:p-6 shadow-sm"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="min-w-0 flex-1">
+                <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-900">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  NO CYBERCRIME COMPLAINT NEEDED
+                </div>
+                <h2 className="mt-2 text-xl font-extrabold text-slate-900">
+                  This Check Looks Safe — No Fraud Report Prepared
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  Because HookShield AI found no deepfake face clues, cloned voice anomalies, or
+                  scam pressure hooks, we did not generate a cybercrime accusation. If you still
+                  feel suspicious, you can open the 2-Level Complaint Assistant manually.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowComplaintAnyway(true)}
+                className="shrink-0 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-100"
+              >
+                Open Complaint Assistant Anyway
+              </button>
+            </div>
+          </section>
+        )}
+
+        {hasAnyResult && !isAnalyzing && (combinedVerdict !== "SAFE" || showComplaintAnyway) && (
           <ComplaintAssistantPanel
             scamCategory={hookResult?.scamCategory ?? "Suspicious Communication"}
             overallRiskScore={combinedScore}

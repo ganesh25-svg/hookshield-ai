@@ -60,7 +60,7 @@ export function VideoFrameInspector({ result }: VideoFrameInspectorProps) {
 
       {/* Main Inspector: Highlighted Frame + Plain English Clues */}
       <div className="mt-4 grid gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-6">
+        <div className="min-w-0 lg:col-span-6">
           <div className="overflow-hidden rounded-xl border border-slate-300 bg-slate-950">
             <img
               src={showAnnotated ? selectedFrame.annotatedPreviewUrl : selectedFrame.rawPreviewUrl}
@@ -84,11 +84,13 @@ export function VideoFrameInspector({ result }: VideoFrameInspectorProps) {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between gap-4 lg:col-span-6">
+        <div className="min-w-0 flex flex-col justify-between gap-4 lg:col-span-6">
           <div className="space-y-3">
             <div
               className={`rounded-xl border p-3.5 ${
-                selectedFrame.frameRiskScore >= 60
+                !isDanger && !isCaution && selectedFrame.frameRiskScore < 72
+                  ? "border-emerald-200 bg-emerald-50"
+                  : selectedFrame.frameRiskScore >= 60
                   ? "border-red-200 bg-red-50"
                   : selectedFrame.frameRiskScore >= 38
                   ? "border-amber-200 bg-amber-50"
@@ -96,13 +98,21 @@ export function VideoFrameInspector({ result }: VideoFrameInspectorProps) {
               }`}
             >
               <div className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                Clue Found in Frame #{selectedFrame.frameIndex}
+                {!isDanger && !isCaution && selectedFrame.frameRiskScore < 72
+                  ? `Frame #${selectedFrame.frameIndex} Natural Face Check`
+                  : `Clue Found in Frame #${selectedFrame.frameIndex}`}
               </div>
               <div className="mt-1 text-base font-bold text-slate-900">
-                {selectedFrame.primaryClue.label} ({selectedFrame.frameRiskScore}% risk)
+                {!isDanger && !isCaution && selectedFrame.frameRiskScore < 72
+                  ? selectedFrame.frameRiskScore < 45
+                    ? `Looks Genuine (${selectedFrame.frameRiskScore}% variation)`
+                    : `Minor Compression / Lighting Shift (${selectedFrame.frameRiskScore}%) — Overall Safe`
+                  : `${selectedFrame.primaryClue.label} (${selectedFrame.frameRiskScore}% risk)`}
               </div>
               <p className="mt-1 text-sm text-slate-800">
-                {selectedFrame.primaryClue.elderDescription}
+                {!isDanger && !isCaution && selectedFrame.frameRiskScore < 72
+                  ? "Natural camera framing and normal facial proportions match a real human call."
+                  : selectedFrame.primaryClue.elderDescription}
               </p>
             </div>
 

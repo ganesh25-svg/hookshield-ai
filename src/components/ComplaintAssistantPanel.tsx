@@ -179,7 +179,7 @@ export function ComplaintAssistantPanel(props: ComplaintAssistantPanelProps) {
   return (
     <section
       id="complaint-assistant"
-      className="rounded-2xl border-2 border-blue-200 bg-white p-5 sm:p-6 shadow-md"
+      className="w-full overflow-x-hidden rounded-2xl border-2 border-blue-200 bg-white p-5 sm:p-6 shadow-md"
     >
       {/* Header matching the Illustrative Application Workflow */}
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
@@ -262,7 +262,7 @@ export function ComplaintAssistantPanel(props: ComplaintAssistantPanelProps) {
 
       {/* Threat Detected + Automatically Prepared Evidence Locker */}
       <div className="mt-5 grid gap-5 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-5">
+        <div className="min-w-0 space-y-4 lg:col-span-5">
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -289,7 +289,7 @@ export function ComplaintAssistantPanel(props: ComplaintAssistantPanelProps) {
                       item.ready ? "text-emerald-600" : "text-amber-500"
                     }`}
                   />
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <div className="font-bold text-slate-800">{item.label}</div>
                     <div className="text-xs text-slate-600 break-words">{item.value}</div>
                   </div>
@@ -312,7 +312,7 @@ export function ComplaintAssistantPanel(props: ComplaintAssistantPanelProps) {
                 <img
                   src={props.capturedScreenshotDataUrl}
                   alt="Evidence snapshot"
-                  className="max-h-36 w-full rounded-lg border border-red-300 object-contain bg-slate-950"
+                  className="mx-auto max-h-40 w-full max-w-sm rounded-lg border border-red-300 object-contain bg-slate-950"
                 />
               </div>
             )}
@@ -418,7 +418,7 @@ export function ComplaintAssistantPanel(props: ComplaintAssistantPanelProps) {
         </div>
 
         {/* Right Side: Draft for User Review + Level 1 or Level 2 Interactive Assistant */}
-        <div className="space-y-4 lg:col-span-7">
+        <div className="min-w-0 space-y-4 lg:col-span-7">
           <div className="rounded-xl border-2 border-slate-200 bg-slate-50 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -555,7 +555,7 @@ export function ComplaintAssistantPanel(props: ComplaintAssistantPanelProps) {
               </div>
 
               {/* Pre-filled Field-by-Field Copy Mirror */}
-              <div className="rounded-xl border border-blue-200 bg-white p-3 space-y-2.5">
+              <div className="min-w-0 overflow-hidden rounded-xl border border-blue-200 bg-white p-3 space-y-2.5">
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Pre-Filled Portal Fields (1-Click Copy Into Official Form)
                 </div>
@@ -572,7 +572,7 @@ export function ComplaintAssistantPanel(props: ComplaintAssistantPanelProps) {
                   >
                     <div className="min-w-0 flex-1">
                       <div className="text-[11px] font-bold text-slate-500">{field.label}</div>
-                      <div className="truncate text-xs font-semibold text-slate-900">
+                      <div className="line-clamp-2 break-words text-xs font-semibold text-slate-900">
                         {field.value}
                       </div>
                     </div>
