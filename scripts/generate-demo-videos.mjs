@@ -267,7 +267,7 @@ function generateMp4(mode, posterPath, outMp4Path) {
     "-pix_fmt",
     "yuv420p",
     "-crf",
-    "18",
+    "24",
     outMp4Path,
   ]);
   if (encRes.status !== 0) {
